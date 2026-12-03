@@ -140,7 +140,7 @@ export const SOURCES: MenuSource[] = [
     cadence: 'weekly, a page a week in the same design (sometimes overwritten, sometimes added after the last)',
     notes: 'Embedded on https://www.lucy.cam.ac.uk/dining-hall-and-cafe; the design\'s link has stayed the same since at least Oct 2026. Daily posts on instagram.com/lucycavfood. Read from a screenshot: as text its columns scramble. Canva puts a bot check in front of GitHub\'s runners (not got round): run it from a machine it doesn\'t challenge, or transcribe it.',
     documents: lucyCavendish,
-    local: "Canva's bot check stops GitHub's runners; the Mac's job (scripts/local/) reads it twice a day",
+    local: "Canva's bot check stops GitHub's runners; the Mac's job (scripts/local/) reads it daily and on Sunday evenings",
   },
   { venue: 'newnham/buttery', channel: 'html', url: 'https://newn.cam.ac.uk/weekly-menus', cadence: 'weekly', notes: 'Today only: https://newn.cam.ac.uk/todays-menu', documents: newnham },
   {
