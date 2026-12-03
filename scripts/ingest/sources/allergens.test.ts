@@ -79,10 +79,9 @@ describe('allergens from each source', () => {
     expect(await dishes(wolfson)).toEqual([['Grilled Sausage', ['gluten', 'sulphites']]])
   })
 
-  it("St John's allergens after Contains:, with their kinds", async () => {
-    serve([['menu.joh.cam', `<div class="weekday"><h2>Wednesday 14 October</h2><div class="accordion-item"><button class="accordion-header"><span>Lunch</span></button><div class="accordion-content"><div><h2>Mains</h2>
-      <div class="flex flex-col"><div class="flex"><p class="text-base font-semibold">Pearl barley, pumpkin and walnut loaf</p></div>
-      <div class="mt-2 flex"><span class="rounded-sm bg-green-200/30">Vegan</span><p class="text-primary-text font-bold">Contains:</p><span class="text-primary-text flex items-center rounded-lg"> Celery </span><span class="text-primary-text flex items-center rounded-lg"> Gluten (wheat, barley) </span><span class="text-primary-text flex items-center rounded-lg"> Nuts (walnuts) </span><span class="text-primary-text flex items-center rounded-lg"> Sulphur Dioxide </span></div></div></div></div></div></div>`]])
+  it("St John's allergens from its menu API, with their kinds", async () => {
+    const week = { data: { days: [{ date: '2026-10-14', sittings: [{ sitting: 'Lunch', courses: { Mains: [{ name: 'Pearl barley, pumpkin and walnut loaf', dietary: ['VG'], allergens: ['Celery', 'Gluten (wheat, barley)', 'Nuts (walnuts)', 'Sulphur Dioxide'] }] } }] }] } }
+    serve([['menu.joh.cam/api', JSON.stringify(week)]])
     expect(await dishes(stJohns)).toEqual([['Pearl barley, pumpkin and walnut loaf', ['celery', 'gluten (wheat, barley)', 'nuts (walnuts)', 'sulphites']]])
   })
 

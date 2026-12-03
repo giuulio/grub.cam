@@ -1,46 +1,43 @@
-import { parse } from 'node-html-parser'
 import type { Dish, MenuDay } from '../../schema.ts'
-import { parseLongDate } from '../lib/dates.ts'
-import { fetchText } from '../lib/http.ts'
+import { fetchJson } from '../lib/http.ts'
 import { allergensFromLabels, cleanName, courseFromHeading, tagsFromLabels } from '../lib/tags.ts'
 import type { Adapter } from '../lib/source.ts'
 
+// The menu site's own JSON API (menu 1 is the Buttery): https://menu.joh.cam/api/v1/menus/1/weekly
+export const ST_JOHNS_API = 'https://menu.joh.cam/api/v1/menus/1/weekly'
+
+type ApiDish = { name: string; dietary?: string[]; allergens?: string[] }
+type ApiWeek = {
+  data: { days: { date: string; sittings: { sitting: string; courses: Record<string, ApiDish[]> }[] }[] }
+}
+
+function serviceOf(sitting: string): MenuDay['service'] | undefined {
+  const s = sitting.toLowerCase()
+  if (/lunch/.test(s)) return 'lunch'
+  if (/dinner|supper/.test(s)) return 'dinner'
+  if (/brunch/.test(s)) return 'brunch'
+  if (/breakfast/.test(s)) return 'breakfast'
+  return undefined
+}
+
 export const stJohns: Adapter = {
-  async fetch(ctx) {
-    const html = await fetchText('https://menu.joh.cam/')
-    const root = parse(html)
+  async fetch() {
+    const week = await fetchJson<ApiWeek>(ST_JOHNS_API)
     const days: MenuDay[] = []
-    const year = Number(ctx.today.slice(0, 4))
-    for (const day of root.querySelectorAll('.weekday')) {
-      const h2 = day.querySelector('h2')
-      if (!h2) continue
-      let date = parseLongDate(cleanName(h2.text), year)
-      if (!date) continue
-      // rolling 7 days may cross a year boundary
-      if (date < ctx.today && ctx.today.slice(5) > '11') date = parseLongDate(cleanName(h2.text), year + 1) ?? date
-      for (const acc of day.querySelectorAll('.accordion-item')) {
-        const title = acc.querySelector('.accordion-header span')?.text.trim().toLowerCase() ?? ''
-        const service: MenuDay['service'] | undefined = /lunch/.test(title) ? 'lunch' : /dinner|supper/.test(title) ? 'dinner' : /brunch/.test(title) ? 'brunch' : /breakfast/.test(title) ? 'breakfast' : undefined
+    for (const day of week.data.days) {
+      for (const sitting of day.sittings) {
+        const service = serviceOf(sitting.sitting)
         if (!service) continue
         const items: Dish[] = []
-        const content = acc.querySelector('.accordion-content')
-        if (!content) continue
-        let course = ''
-        for (const el of content.querySelectorAll('h2, p.font-semibold')) {
-          if (el.tagName === 'H2') {
-            course = el.text.trim()
-            continue
+        for (const [heading, dishes] of Object.entries(sitting.courses)) {
+          for (const d of dishes) {
+            const name = cleanName(d.name)
+            if (!name) continue
+            const allergens = allergensFromLabels(d.allergens ?? [])
+            items.push({ name, tags: tagsFromLabels(d.dietary ?? []), course: courseFromHeading(heading), ...(allergens.length ? { allergens } : {}) })
           }
-          const name = cleanName(el.text)
-          if (!name) continue
-          // Tag/allergen row is the sibling block right after the dish paragraph's wrapper
-          const wrapper = el.parentNode?.parentNode
-          const tagSpans = wrapper?.querySelectorAll('span.rounded-sm').map((s) => s.text.trim()) ?? []
-          // After "Contains:": "Gluten (wheat, barley)", "Nuts (walnuts)", "Sulphur Dioxide"
-          const allergens = allergensFromLabels(wrapper?.querySelectorAll('span.rounded-lg').map((s) => s.text) ?? [])
-          items.push({ name, tags: tagsFromLabels(tagSpans), course: courseFromHeading(course), ...(allergens.length ? { allergens } : {}) })
         }
-        if (items.length) days.push({ date, service, items })
+        if (items.length) days.push({ date: day.date, service, items })
       }
     }
     return { days }
