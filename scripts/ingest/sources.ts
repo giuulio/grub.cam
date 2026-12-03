@@ -102,7 +102,7 @@ export const SOURCES: MenuSource[] = [
     fallback: true,
   },
   { venue: 'selwyn/hall-servery', channel: 'html', url: 'https://www.sel.cam.ac.uk/current-members/hall-menu', cadence: 'daily, about 4 weeks ahead', adapter: selwyn, fallback: true },
-  { venue: 'st-johns/buttery', channel: 'html', url: 'https://menu.joh.cam/', cadence: 'rolling 7 days', adapter: stJohns, fallback: true },
+  { venue: 'st-johns/buttery', channel: 'json', url: 'https://menu.joh.cam/api/v1/menus/1/weekly', cadence: 'rolling 7 days', adapter: stJohns, fallback: true },
   { venue: 'wolfson/buttery-dining-hall', channel: 'html', url: 'https://www.wolfson.cam.ac.uk/food/cafeteria-menus', cadence: 'rolling, about 2 days back and 3 ahead; a day is filled in meal by meal', adapter: wolfson, fallback: true },
   ucs('west-cambridge/west-hub-canteen', 'https://www.catering.admin.cam.ac.uk/cafes/west-hub-canteen'),
   ucs('west-cambridge/greenwich-house-cafe', 'https://www.catering.admin.cam.ac.uk/cafes/greenwich-house-cafe', 'Hot dishes from the West Hub kitchen.'),
