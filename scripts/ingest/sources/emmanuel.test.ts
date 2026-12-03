@@ -20,6 +20,12 @@ describe('Emmanuel public display', () => {
     expect(at('Evening Servery', '5:45 – 7:00 pm')).toBe('Dinner 17:45–19:00')
     expect(at('Breakfast', '8:00 – 9:30 am')).toBe('Breakfast 08:00–09:30')
   })
+  it('reads a Formal Hall display as the formal meal', () => {
+    const [day] = emmanuelMenu(readFileSync(new URL('./fixtures/emmanuel-formal-2026-12-03.html', import.meta.url), 'utf8'))
+    expect(day).toMatchObject({ date: '2026-12-03', service: 'formal', note: 'Formal Hall 19:30–21:30' })
+    expect(day.items.filter((i) => i.name.startsWith('Roast Norfolk Turkey'))).toHaveLength(1)
+    expect(day.items.find((i) => i.name === 'Carrots')?.price_gbp).toBe(0.65)
+  })
   it('omits an empty display but refuses dishes without a source date', () => {
     expect(emmanuelMenu('<main><h1>Menus will be available before service</h1></main>')).toEqual([])
     expect(() => emmanuelMenu(html.replaceAll('4 November 2026', 'November'))).toThrow(/date and meal/)

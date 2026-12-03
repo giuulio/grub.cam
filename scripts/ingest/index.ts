@@ -62,7 +62,11 @@ for (const id of unknown) {
 }
 
 const scripted = SOURCES.filter((s) => s.adapter || s.documents || s.prices)
-const chosen = scripted.filter((s) => !only || only.includes(s.venue.split('/')[0]))
+// A source the runners can't fetch (Canva's bot check) is left to the Mac's scheduled job, so its failures there don't
+// flip it between failing and recovered in Source health every time the Mac succeeds
+const onRunner = !!process.env.GITHUB_ACTIONS
+for (const s of scripted) if (onRunner && s.local) console.log(`· ${s.venue.padEnd(40)} checked from the Mac, not here: ${s.local}`)
+const chosen = scripted.filter((s) => (!only || only.includes(s.venue.split('/')[0])) && !(onRunner && s.local))
 const checks = new Map((await db?.sourceChecks())?.map((c) => [c.venue_id, c]))
 const documents = new Map<string, Map<string, StoredDoc>>()
 for (const d of (await db?.sourceDocuments()) ?? []) documents.set(d.venue_id, (documents.get(d.venue_id) ?? new Map()).set(d.key, d))
@@ -241,7 +245,7 @@ await Promise.all(Array.from({ length: Math.min(AT_ONCE, chosen.length) }, async
 for (const d of unreadNow) console.error(`✗ ${d.venue_id.padEnd(40)} couldn't read ${d.key}: ${d.error}`)
 if (values.report && db) {
   const unread = scripted.flatMap((s) => [...storedOf(s.venue).values()].filter((d) => d.status === 'failed'))
-  writeFileSync(join(values.report, 'health.md'), healthReport(scripted.map((s) => s.venue), checks, now, unread))
+  writeFileSync(join(values.report, 'health.md'), healthReport(scripted.map((s) => s.venue), checks, now, unread, scripted.filter((s) => s.local).map((s) => s.venue)))
   const comment = healthComment(startedFailing, recovered, unreadNow)
   if (comment) writeFileSync(join(values.report, 'health-comment.md'), comment)
 }

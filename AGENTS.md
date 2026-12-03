@@ -38,7 +38,7 @@ Keep these references current when behaviour changes. Keep AGENTS focused on com
 | Area | Entry points |
 |---|---|
 | Menu sources and adapters | `scripts/ingest/sources.ts`, `scripts/ingest/sources/`, saved pages in `sources/fixtures/` |
-| Scheduling, change checks and documents | `scripts/ingest/lib/checks.ts` (scopes, retries, Source health), `scripts/ingest/lib/docs.ts` (documents: fetch on change, read, cycle weeks), `scripts/ingest/lib/model.ts`, `scripts/ingest/lib/browser.ts` (headless Chrome) |
+| Scheduling, change checks and documents | `scripts/ingest/lib/checks.ts` (scopes, retries, Source health), `scripts/ingest/lib/docs.ts` (documents: fetch on change, read, cycle weeks), `scripts/ingest/lib/model.ts`, `scripts/ingest/lib/browser.ts` (headless Chrome), `scripts/local/` (the Mac's scheduled run of sources marked `local`) |
 | Validated ingest types | `scripts/schema.ts` (`Dish`, `MenuDay`; also imported by the app) |
 | Database schema and RLS | `supabase/migrations/` |
 | Initial data and menu history | `src/lib/data.tsx`: `load()`, `useMenuDates()`, `useMenuOn()` |

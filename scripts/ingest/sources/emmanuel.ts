@@ -14,7 +14,8 @@ export function emmanuelMenu(html: string): MenuDay[] {
   const dateText = main.querySelector('p')?.text.trim() ?? ''
   const date = parseLongDate(dateText.replace(/^\w+,\s*/, ''), Number(dateText.match(/\b\d{4}\b/)?.[0]))
   const heading = main.querySelector('h1')?.text.toLowerCase() ?? ''
-  const service = /breakfast/.test(heading) ? 'breakfast' : /brunch/.test(heading) ? 'brunch'
+  // "Thursday Formal Hall" (3 Dec 2026) is the formal meal, not dinner
+  const service = /formal/.test(heading) ? 'formal' : /breakfast/.test(heading) ? 'breakfast' : /brunch/.test(heading) ? 'brunch'
     : /lunch|midday/.test(heading) ? 'lunch' : /evening|dinner|supper/.test(heading) ? 'dinner' : undefined
   const grid = main.querySelector('.grid')
   if (!grid?.querySelector('section li')) return [] // a display between meals can legitimately have no menu
@@ -41,7 +42,7 @@ export function emmanuelMenu(html: string): MenuDay[] {
   const pm = serving?.[3].toLowerCase() === 'pm'
   const end = serving ? minutes(serving[2], pm) : 0
   const start = serving ? (minutes(serving[1], pm) <= end ? minutes(serving[1], pm) : minutes(serving[1], false)) : 0
-  const note = serving ? `${service === 'dinner' ? 'Dinner' : service[0].toUpperCase() + service.slice(1)} ${hhmm(start)}–${hhmm(end)}` : undefined
+  const note = serving ? `${service === 'formal' ? 'Formal Hall' : service[0].toUpperCase() + service.slice(1)} ${hhmm(start)}–${hhmm(end)}` : undefined
   return [MenuDay.parse({ date, service, items, ...(note ? { note } : {}) })]
 }
 

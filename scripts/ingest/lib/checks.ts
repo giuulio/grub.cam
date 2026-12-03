@@ -92,13 +92,14 @@ export const changedDays = (days: MenuDay[], saved: Map<string, string | null>) 
 
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+const LOCAL_STALE_MS = 2 * 24 * 3600_000
 const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\s+/g, ' ')
 
 /**
  * The "Source health" issue's body: the scripted sources failing now, and documents that couldn't be read (each
  * waits until it changes, or `--reread`). The repo is public: only venues, URLs and errors.
  */
-export function healthReport(venues: string[], checks: Map<string, SourceCheck>, now: Date, unread: StoredDoc[] = []): string {
+export function healthReport(venues: string[], checks: Map<string, SourceCheck>, now: Date, unread: StoredDoc[] = [], local: string[] = []): string {
   const failing = venues.map((v) => checks.get(v)).filter((c): c is SourceCheck => !!c && c.failures >= ALERT_AFTER)
   const lines = [
     failing.length
@@ -115,6 +116,16 @@ export function healthReport(venues: string[], checks: Map<string, SourceCheck>,
     lines.push(`**${unread.length} ${unread.length === 1 ? 'document' : 'documents'} couldn't be read.**`, '', '| Source | Document | Tried | Why |', '|---|---|---|---|')
     for (const d of unread) lines.push(`| ${d.venue_id} | [${cell(d.key.length > 60 ? d.key.slice(0, 57) + '…' : d.key)}](${d.url}) | ${when(d.read_at)} | ${cell(d.error ?? '')} |`)
     lines.push('', 'Each is read again when it changes, or with `npm run ingest -- --only <site> --reread`; meanwhile its menus can be transcribed by hand (`ingest:manual`).', '')
+  }
+  if (local.length) {
+    // Checked only from the Mac: listed when it last worked, and said plainly when that's over two days ago (the Mac asleep, the job stopped)
+    lines.push('**Checked from the Mac, not here** (the runners get a bot check):', '')
+    for (const v of local) {
+      const ok = checks.get(v)?.ok_at ?? null
+      const stale = !ok || now.getTime() - new Date(ok).getTime() > LOCAL_STALE_MS
+      lines.push(`- ${v}: last worked ${when(ok)}${stale ? ' **— over two days ago: run `npm run ingest -- --only ' + v.split('/')[0] + '` on the Mac, or check its job (`scripts/local/`)**' : ''}`)
+    }
+    lines.push('')
   }
   lines.push(`A source is listed after ${ALERT_AFTER} failures in a row. It's tried again at the next run, then after an hour, two, four and at most six; this issue gets a comment when one starts failing or recovers.`, '')
   lines.push(`Checked ${when(now.toISOString())} (London).`)

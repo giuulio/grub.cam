@@ -90,6 +90,13 @@ describe('the Source health issue', () => {
     expect(body).not.toContain('jesus/caff')
     expect(body.trim().split('\n').at(-1)).toBe('Checked 13 Oct, 17:40 (London).')
   })
+  it('lists a source checked from the Mac with when it last worked, flagged after two days', () => {
+    const v = 'lucy-cavendish/warburton-hall-servery'
+    const ok = succeeded(undefined, v, 'all', at('2026-12-03T09:15:00Z'), '2026-12-03', true)
+    const fresh = healthReport([v], new Map([[v, ok]]), at('2026-12-04T09:00:00Z'), [], [v])
+    expect(fresh).toContain(`- ${v}: last worked 3 Dec, 09:15\n`)
+    expect(healthReport([v], new Map([[v, ok]]), at('2026-12-06T09:00:00Z'), [], [v])).toContain('over two days ago')
+  })
   it('says all is well when nothing is failing, and comments only on a change', () => {
     expect(healthReport(['darwin/servery'], new Map(), at('2026-10-13T16:40:00Z'))).toContain('**All 1 scripted sources are fetching.**')
     expect(healthComment([], [])).toBeUndefined()

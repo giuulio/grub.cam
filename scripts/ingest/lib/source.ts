@@ -29,6 +29,8 @@ export type MenuSource = {
   documents?: DocSource
   /** A posted price list published as a document, checked once a day and read by the model when it changes */
   prices?: PriceSource
+  /** Checked only from the maintainer's Mac (a scheduled job, scripts/local/), never on GitHub's runners: why */
+  local?: string
   /** With an adapter: when it breaks on the page (not when the page can't be fetched), the model reads `url`'s text instead */
   fallback?: boolean
 }

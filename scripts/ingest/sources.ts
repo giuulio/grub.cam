@@ -26,12 +26,14 @@ import { stCatharines } from './sources/st-catharines.ts'
 import { stEdmunds } from './sources/st-edmunds.ts'
 import { trinity } from './sources/trinity.ts'
 import { emmanuel, EMMANUEL_MENU } from './sources/emmanuel.ts'
+import { queens, QUEENS_MENU } from './sources/queens.ts'
 
 // University Catering pages that post this week's lunch, all in the same format
 const ucs = (venue: string, url: string, notes?: string): MenuSource => ({ venue, channel: 'html', url, cadence: 'weekly, current week only (Mon–Fri lunch)', notes, adapter: ucsWeekly(url), fallback: true })
 
 export const SOURCES: MenuSource[] = [
   // Scripted
+  { venue: 'queens/cripps-dining-hall-cafeteria', channel: 'html', url: QUEENS_MENU, cadence: 'weekly, this week only (comes off the page the next Monday)', notes: 'Showed a CAPTCHA in Oct 2026, so it was copied by hand; answered plain fetches from 3 Dec 2026 (the week of 23 Nov was lost meanwhile). Diets bracketed before each dish; no courses or allergens.', adapter: queens },
   { venue: 'emmanuel/hall', channel: 'html', url: EMMANUEL_MENU, cadence: 'current meal, published shortly before service', notes: 'Public display discovered by Cambridge Plant-Based Society, checked 4 Nov 2026. Source date, prices and allergens; no diet codes, explicit wording in dish names only.', adapter: emmanuel },
   {
     venue: 'corpus-christi/cafeteria',
@@ -138,6 +140,7 @@ export const SOURCES: MenuSource[] = [
     cadence: 'weekly, a page a week in the same design (sometimes overwritten, sometimes added after the last)',
     notes: 'Embedded on https://www.lucy.cam.ac.uk/dining-hall-and-cafe; the design\'s link has stayed the same since at least Oct 2026. Daily posts on instagram.com/lucycavfood. Read from a screenshot: as text its columns scramble. Canva puts a bot check in front of GitHub\'s runners (not got round): run it from a machine it doesn\'t challenge, or transcribe it.',
     documents: lucyCavendish,
+    local: "Canva's bot check stops GitHub's runners; the Mac's job (scripts/local/) reads it twice a day",
   },
   { venue: 'newnham/buttery', channel: 'html', url: 'https://newn.cam.ac.uk/weekly-menus', cadence: 'weekly', notes: 'Today only: https://newn.cam.ac.uk/todays-menu', documents: newnham },
   {
@@ -174,7 +177,6 @@ export const SOURCES: MenuSource[] = [
   },
 
   // Public, but behind a CAPTCHA (SiteGround's sgcaptcha, even in headless Chrome): transcribed by hand, never got round
-  { venue: 'queens/cripps-dining-hall-cafeteria', channel: 'html', url: 'https://www.queens.cam.ac.uk/life-at-queens/catering/dining-hall/weekly-menu/', cadence: 'weekly' },
 
   // Menus supplied directly; transcribed with ingest:prices or ingest:manual
   { venue: 'gonville-and-caius/old-courts-cafe-bar', channel: 'email', cadence: 'fixed', notes: 'Caius Café breakfast/lunch menu supplied by the JCR Food & Bar representative on 12 Oct 2026; saved with ingest:prices. Hall menus remain separate.' },
